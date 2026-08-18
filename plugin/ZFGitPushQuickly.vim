@@ -31,11 +31,15 @@ function! ZFGitPushQuickly(...)
                 \   'needPwd' : 1,
                 \   'confirm' : empty(mode) ? 1 : 0,
                 \   'extraInfo' : {
-                \      'msg' : comment,
+                \       'msg' : comment,
                 \   },
-                \   'extraChoice' : {
-                \     'u' : 'p(u)llOnly',
-                \   },
+                \   'extraChoice' : [
+                \       {
+                \           'key' : 'u',
+                \           'hint' : 'p(u)llOnly',
+                \           'needPwd' : '0',
+                \       },
+                \   ],
                 \ })
     if empty(gitInfo)
         return {

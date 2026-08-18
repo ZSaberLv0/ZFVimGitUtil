@@ -197,15 +197,19 @@ Plugin 'tpope/vim-fugitive' " optional, for :ZFGitRebase only
     * `extraChoice` : extra choice options
 
         ```
-        {
-            'key1' : 'text1',
-            'key2' : 'text2',
-        }
+        [
+            {
+                'key' : 'xxx',
+                'hint' : 'xxx',
+                'needPwd' : '-1/0/1',
+            },
+            ...
+        ]
         ```
 
     return:
 
-    * `choice` : y/extraChoice
+    * `choice` : y/extraChoice_key
     * `git_remoteurl`
     * `git_pushurl`
     * `git_user_email`

@@ -28,12 +28,16 @@ endfunction
 "   needPwd : whether need pwd, false by default
 "   confirm : whether need confirm, true by default
 "   extraInfo : extra info when confirm, empty by default
-"   extraChoice : {
-"       'key1' : 'text1',
-"       'key2' : 'text2',
-"     }
+"   extraChoice : [
+"     {
+"       'key' : 'xxx',
+"       'hint' : 'xxx',
+"       'needPwd' : '-1/0/1',
+"     },
+"     ...
+"   ]
 " return empty or:
-"   choice : y/extraChoice
+"   choice : y/extraChoice_key
 "   git_remoteurl
 "   git_pushurl
 "   git_user_email
@@ -44,7 +48,7 @@ function! ZFGitPrepare(options)
     let needPwd = get(a:options, 'needPwd', 0)
     let confirm = get(a:options, 'confirm', 1)
     let extraInfo = get(a:options, 'extraInfo', {})
-    let extraChoice = get(a:options, 'extraChoice', {})
+    let extraChoice = get(a:options, 'extraChoice', [])
     let ret = ZFGitGetInfo()
     if empty(ret)
         return {}
@@ -53,6 +57,7 @@ function! ZFGitPrepare(options)
     if ret.git_remotetype == 'ssh'
         let needPwd = 0
     endif
+    let needPwdExtra = -1
 
     if !empty(ret.git_user_name)
         let ret.git_user_pwd = get(s:ZFGitPrepare_savedPwd, ret.git_user_name . ':' . ret.git_remoteurl, ret.git_user_pwd)
@@ -123,17 +128,26 @@ function! ZFGitPrepare(options)
 
             let choiceHint = '(y)es / (n)o / (e)dit'
             if !empty(extraChoice)
-                for key in keys(extraChoice)
-                    let choiceHint .= ' / ' . extraChoice[key]
+                for item in extraChoice
+                    let choiceHint .= ' / ' . item['hint']
                 endfor
             endif
             echo choiceHint . ': '
             let c = nr2char(getchar())
+            let needPwdExtra = -1
+            let extraChoiceMatch = ''
+            for item in extraChoice
+                if c == item['key']
+                    let extraChoiceMatch = c
+                    let needPwdExtra = get(item, 'needPwd', -1)
+                    break
+                endif
+            endfor
             if c == 'e'
                 let reInput = 1
                 continue
-            elseif index(keys(extraChoice), c) >= 0
-                let choice = c
+            elseif extraChoiceMatch != ''
+                let choice = extraChoiceMatch
             elseif c != 'y'
                 let ret.git_user_email = ''
                 let ret.git_user_name = ''
@@ -141,7 +155,7 @@ function! ZFGitPrepare(options)
             endif
         endif
 
-        if needPwd && empty(ret.git_user_pwd)
+        if (needPwd && needPwdExtra != 0) && empty(ret.git_user_pwd)
             redraw
             call inputsave()
             let ret.git_user_pwd = inputsecret('[' . module . '] input user pwd: ', ret.git_user_pwd)
@@ -172,7 +186,7 @@ function! ZFGitPrepare(options)
         endif
     endif
 
-    if needPwd
+    if needPwd && needPwdExtra != 0
         let s:ZFGitPrepare_savedPwd[ret.git_user_name . ':' . ret.git_remoteurl] = ret.git_user_pwd
         let s:ZFGitPrepare_savedPwdPredict[ret.git_user_name] = ret.git_user_pwd
     endif
