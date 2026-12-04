@@ -4,7 +4,7 @@ function! ZFGitRevertFile(file, ...)
     if empty(commit)
         let commit = 'HEAD^'
     endif
-    let result = ZFGitCmd(printf('git restore --source=%s -- "%s"', a:file))
+    let result = ZFGitCmd(printf('git restore --source=%s -- "%s"', commit, a:file))
     if v:shell_error != '0' && !empty(result)
         echo result
         return result
