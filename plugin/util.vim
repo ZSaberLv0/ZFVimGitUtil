@@ -519,14 +519,14 @@ function! ZFGitPathCompleteFix(line, ArgLead)
 endfunction
 
 function! ZFGitCmdComplete_branch(ArgLead, CmdLine, CursorPos)
-    let tmp = {}
+    let ret = {}
     for item in ZFGitCmdComplete_branch_local(a:ArgLead, a:CmdLine, a:CursorPos)
-        let tmp[item] = 1
+        let ret[item] = 1
     endfor
     for item in ZFGitCmdComplete_branch_remote(a:ArgLead, a:CmdLine, a:CursorPos)
-        let tmp[item] = 1
+        let ret[item] = 1
     endfor
-    return sort(keys(tmp))
+    return sort(keys(ret))
 endfunction
 
 function! ZFGitCmdComplete_branch_remote(ArgLead, CmdLine, CursorPos)
@@ -551,12 +551,31 @@ function! ZFGitCmdComplete_branch_local(ArgLead, CmdLine, CursorPos)
     return ret
 endfunction
 
+function! ZFGitCmdComplete_file(ArgLead, CmdLine, CursorPos)
+    let files = split(ZFGitCmd('git ls-files --full-name'), "\n")
+    if empty(files) || v:shell_error != '0'
+        return []
+    endif
+    let ret = {}
+    for file in files
+        if !empty(a:ArgLead)
+                    \ && match(file, '^' . file . '.*') < 0
+            continue
+        endif
+        let tmp = ZFGitPathCompleteFix(file, a:ArgLead)
+        if !empty(tmp)
+            let ret[tmp] = 1
+        endif
+    endfor
+    return sort(keys(ret))
+endfunction
+
 function! ZFGitCmdComplete_changedPath(ArgLead, CmdLine, CursorPos)
     let statuses = ZFGitCmd('git status -s')
     if empty(statuses) || v:shell_error != '0'
         return []
     endif
-    let ret = []
+    let ret = {}
     for status in split(statuses, "\n")
         if len(status) <= 3
             continue
@@ -568,10 +587,10 @@ function! ZFGitCmdComplete_changedPath(ArgLead, CmdLine, CursorPos)
         endif
         let tmp = ZFGitPathCompleteFix(file, a:ArgLead)
         if !empty(tmp)
-            call add(ret, tmp)
+            let ret[tmp] = 1
         endif
     endfor
-    return sort(ret)
+    return sort(keys(ret))
 endfunction
 
 " ============================================================

@@ -88,6 +88,10 @@ Plugin 'tpope/vim-fugitive' " optional, for :ZFGitRebase only
 
     perform 'git rebase -i' inside vim, require `tpope/vim-fugitive`
 
+* `:ZFGitRevertFile`
+
+    perform `git restore --source=<commit> -- "<file>"`
+
 * `:ZFGitStatus`
 
     find and go through all git repo under cwd,
@@ -243,5 +247,6 @@ Plugin 'tpope/vim-fugitive' " optional, for :ZFGitRebase only
     * `ZFGitCmdComplete_branch`
     * `ZFGitCmdComplete_branch_remote`
     * `ZFGitCmdComplete_branch_local`
+    * `ZFGitCmdComplete_file`
     * `ZFGitCmdComplete_changedPath`
 
