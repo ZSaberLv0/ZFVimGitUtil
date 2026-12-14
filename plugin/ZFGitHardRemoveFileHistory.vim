@@ -49,8 +49,10 @@ function! ZFGitHardRemoveFileHistory(localPath, ...)
     redraw
 
     if autoPush
+        call ZFGitRepoProcessStart(gitInfo)
         echo 'running push --force'
         let finalResult = ZFGitCmd(printf('git push --force "%s" HEAD', gitInfo.git_pushurl))
+        call ZFGitRepoProcessStop(gitInfo)
     else
         let finalResult = 'file history removed: ' . localPath
         let finalResult .= "\n" . 'use `git push --force` to take effect'

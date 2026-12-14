@@ -65,6 +65,7 @@ function! ZFGitForcePush()
                     \ }
     endif
 
+    call ZFGitRepoProcessStart(gitInfo)
     silent! let removeResult = ZFGitRemoveBranch(branch, {
                 \   'confirm' : 0,
                 \   'local' : 0,
@@ -73,9 +74,11 @@ function! ZFGitForcePush()
     if removeResult['exitCode'] != '0'
         return removeResult
     endif
-    return ZFGitPushQuickly({
+    let ret = ZFGitPushQuickly({
                 \   'mode' : '!',
                 \   'forcePushLocalCommits' : 1,
                 \ })
+    call ZFGitRepoProcessStop(gitInfo)
+    return ret
 endfunction
 

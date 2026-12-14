@@ -42,6 +42,7 @@ function! ZFGitFetch(...)
         call ZFGitCmd(config)
     endfor
 
+    call ZFGitRepoProcessStart(gitInfo)
     let fetchResult = ZFGitCmd(printf('git fetch %s "%s" "+refs/heads/*:refs/remotes/origin/*"'
                 \ , prune ? '-p' : ''
                 \ , remoteUrl
@@ -103,6 +104,7 @@ function! ZFGitFetch(...)
         endfor
     endif
 
+    call ZFGitRepoProcessStop(gitInfo)
     echo output
     return {
                 \   'exitCode' : exitCode,

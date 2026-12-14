@@ -1,4 +1,13 @@
 
+function! ZF_GitMsgMatch(text, patterns)
+    for i in range(len(a:patterns))
+        if match(a:text, a:patterns[i]) >= 0
+            return i
+        endif
+    endfor
+    return -1
+endfunction
+
 " ============================================================
 " see:
 "   https://github.com/git/git/tree/master/po

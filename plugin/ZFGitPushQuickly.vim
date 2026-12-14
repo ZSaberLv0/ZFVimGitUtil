@@ -129,6 +129,8 @@ function! ZFGitPushQuickly(...)
                         \ }
         endif
     endif
+
+    call ZFGitRepoProcessStart(gitInfo)
     call ZFGitCmd(printf('git fetch "%s" "+refs/heads/*:refs/remotes/origin/*"', gitInfo.git_pushurl))
 
     if softPullMode
@@ -153,6 +155,7 @@ function! ZFGitPushQuickly(...)
         call ZFGitCmd('git stash drop')
         call ZFGitCmd('git reset')
         echo msg
+        call ZFGitRepoProcessStop(gitInfo)
         return {
                     \   'exitCode' : 'ZF_CONFLICT',
                     \   'output' : msg,
@@ -166,6 +169,7 @@ function! ZFGitPushQuickly(...)
         let msg .= "\n" . pullResult
         let msg .= "\n" . ZFGitCmd('git show -s --format=%B')
         echo msg
+        call ZFGitRepoProcessStop(gitInfo)
         return {
                     \   'exitCode' : '0',
                     \   'output' : msg,
@@ -200,19 +204,11 @@ function! ZFGitPushQuickly(...)
     " strip password
     let pushResult = substitute(pushResult, ':[^:]*@', '@', 'g')
     echo pushResult
+    call ZFGitRepoProcessStop(gitInfo)
     return {
                 \   'exitCode' : '0',
                 \   'output' : pushResult,
                 \ }
 endfunction
 command! -nargs=? -bang ZFGitPushQuickly :call ZFGitPushQuickly({'mode' : <q-bang>, 'comment' : <q-args>})
-
-function! ZF_GitMsgMatch(text, patterns)
-    for i in range(len(a:patterns))
-        if match(a:text, a:patterns[i]) >= 0
-            return i
-        endif
-    endfor
-    return -1
-endfunction
 

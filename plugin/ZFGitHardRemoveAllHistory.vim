@@ -32,6 +32,7 @@ function! ZFGitHardRemoveAllHistory()
         call ZFGitCmd(config)
     endfor
 
+    call ZFGitRepoProcessStart(gitInfo)
     if (has('win32') || has('win64')) && !has('unix')
         let cmd = '"' . s:scriptPath . 'git_hard_remove_all_history.bat' . '"'
     else
@@ -54,6 +55,8 @@ function! ZFGitHardRemoveAllHistory()
     set nomore
     echo pushResult
     let &more = moreSaved
+
+    call ZFGitRepoProcessStop(gitInfo)
 endfunction
 command! -nargs=0 ZFGitHardRemoveAllHistory :call ZFGitHardRemoveAllHistory()
 

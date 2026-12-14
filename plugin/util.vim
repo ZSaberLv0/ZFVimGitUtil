@@ -858,3 +858,48 @@ function! ZFGitBatchAction(params)
                 \ }
 endfunction
 
+augroup ZFGitRepoProcess_augroup
+    autocmd!
+    autocmd User ZFGitRepoProcessStartEvent silent
+    autocmd User ZFGitRepoProcessStopEvent silent
+augroup END
+function! ZFGitRepoProcessStart(gitInfo)
+    let g:ZFGitRepoInfo = a:gitInfo
+    doautocmd User ZFGitRepoProcessStartEvent
+    call s:ZFGitRepoProcess(a:gitInfo, 'onRepoStart')
+    unlet g:ZFGitRepoInfo
+endfunction
+function! ZFGitRepoProcessStop(gitInfo)
+    let g:ZFGitRepoInfo = a:gitInfo
+    doautocmd User ZFGitRepoProcessStopEvent
+    call s:ZFGitRepoProcess(a:gitInfo, 'onRepoStop')
+    unlet g:ZFGitRepoInfo
+endfunction
+function! s:ZFGitRepoProcess(gitInfo, key)
+    for userSetting in get(g:, 'zf_git', [])
+        if !empty(get(userSetting, 'repo', ''))
+            if a:gitInfo.git_remoteurl != userSetting['repo']
+                continue
+            endif
+        elseif !empty(get(userSetting, 'repo_regexp', ''))
+            if match(a:gitInfo.git_remoteurl, userSetting['repo_regexp']) < 0
+                continue
+            endif
+        else
+            continue
+        endif
+        let Fn = get(userSetting, a:key, '')
+        if empty(Fn)
+            continue
+        endif
+        if type(Fn) == type('')
+            let FnTmp = function(Fn)
+            if !empty(FnTmp)
+                call FnTmp(a:gitInfo)
+            endif
+        elseif type(Fn) == type(function('function'))
+            call Fn(a:gitInfo)
+        endif
+    endfor
+endfunction
+
