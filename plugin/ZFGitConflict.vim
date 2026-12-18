@@ -21,7 +21,7 @@ command! -nargs=0 ZFGitConflictResolve :call ZFGitConflictResolve()
 "   'confirm' : 1/0,
 " }
 function! ZFGitConflictResolve(...)
-    let option = get(a:, 2, {})
+    let option = get(a:, 1, {})
     let confirm = get(option, 'confirm', 1)
 
     let conflictFiles = ZFGitGetAllConflictFiles(get(a:, 1, {}))

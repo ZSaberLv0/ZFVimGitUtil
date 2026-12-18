@@ -84,7 +84,7 @@ Plugin 'tpope/vim-fugitive' " optional, for :ZFGitRebase only
 
     remove branch from remote and local quickly
 
-* `:ZFGitRebase`
+* `:ZFGitRebase` / `:ZFGitRebaseAbort` / `:ZFGitRebaseContinue`
 
     perform 'git rebase -i' inside vim, require `tpope/vim-fugitive`
 
